@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
 <title>疯狂点门｜手速检测器</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;user-select:none;}
@@ -89,7 +90,7 @@ body{
     padding:16px;
     display:none;
     z-index:200;
-    min-width:280px;
+    min-width:320px;
 }
 .slide-row{
     margin:12px 0;
@@ -174,7 +175,6 @@ body{
 .win-titlebar:active{
     cursor:grabbing;
 }
-/* 关闭按钮提高层级，不受拖拽干扰 */
 .win-close-btn{
     width:26px;
     height:26px;
@@ -214,66 +214,80 @@ body{
 </style>
 </head>
 <body>
-<!-- 最上方发明信息栏，名字改为Timmy -->
 <div id="infoHeader">
-    <div class="title">疯狂点门手速测试程序</div>
+    <div class="title" data-i18n="gameTitle">疯狂点门手速测试程序</div>
     <div class="meta">创作者：Timmy & 豆包｜发明日期：2026‑08‑12</div>
 </div>
 
-<button id="settingBtn">⚙设置</button>
+<button id="settingBtn">⚙<span data-i18n="setting">设置</span></button>
 <div id="settingPanel">
     <div class="slide-row">
-        <label>宽度：<span id="wText">900</span>px</label>
+        <label data-i18n="language">语言：</label>
+        <select id="langSelect">
+            <option value="zh">中文</option>
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+            <option value="ko">한국어</option>
+            <option value="es">Español</option>
+            <option value="fr">Français</option>
+            <option value="de">Deutsch</option>
+            <option value="ru">Русский</option>
+            <option value="pt">Português</option>
+            <option value="ar">العربية</option>
+        </select>
+    </div>
+    <div class="slide-row">
+        <label data-i18n="widthLabel">宽度：<span id="wText">900</span>px</label>
         <br>
         <input id="widthSlider" type="range" min="320" max="1600" value="900">
     </div>
     <div class="slide-row">
-        <label>高度：<span id="hText">600</span>px</label>
+        <label data-i18n="heightLabel">高度：<span id="hText">600</span>px</label>
         <br>
         <input id="heightSlider" type="range" min="400" max="1200" value="600">
     </div>
     <div class="slide-row">
-        <label>广角缩放：<span id="zoomText">1.00</span></label>
+        <label data-i18n="zoomLabel">广角缩放：<span id="zoomText">1.00</span></label>
         <br>
         <input id="zoomSlider" type="range" min="0.5" max="1.8" step="0.05" value="1.0">
     </div>
-    <p style="font-size:13px;margin-top:6px;">0.5=超大广角；1.0原始；1.8放大拉近；360≈手机宽度</p>
+    <p style="font-size:13px;margin-top:6px;" data-i18n="zoomHint">0.5=超大广角；1.0原始；1.8放大拉近；360≈手机宽度</p>
 </div>
 
 <div id="gameWrap">
 <div id="innerView">
-<h2>🚪疯狂点门手速测试</h2>
-<div class="info">总点击：<span id="total">0</span></div>
-<div class="info">点击间隔(秒)：<span id="gap">‑</span></div>
-<div class="info">超速记录次数：<span id="suspectCount">0</span> /10</div>
+<h2 data-i18n="gameHeader">🚪疯狂点门手速测试</h2>
+<div class="info"><span data-i18n="totalClick">总点击：</span><span id="total">0</span></div>
+<div class="info"><span data-i18n="clickGap">点击间隔(秒)：</span><span id="gap">‑</span></div>
+<div class="info"><span data-i18n="suspectRecord">超速记录次数：</span><span id="suspectCount">0</span> /10</div>
 
 <div id="door"></div>
 
 <div id="doorOpenTip" class="warn"></div>
 <div id="thinkBox" class="thinking"></div>
 <div id="alertBox" class="warn"></div>
-<button onclick="resetGame()">重新开始</button>
+<button onclick="resetGame()" data-i18n="resetBtn">重新开始</button>
 </div>
 </div>
 
 <div id="taskbar">
-    <button id="startBtn">开始</button>
+    <button id="startBtn" data-i18n="start">开始</button>
     <div id="taskbarTime"></div>
 </div>
 
 <div id="startMenu">
-    <div class="start-item" id="menuSettings">设置</div>
-    <div class="start-item" id="menuRestart">重启</div>
+    <div class="start-item" id="menuSettings" data-i18n="menuSet">设置</div>
+    <div class="start-item" id="menuRestart" data-i18n="menuReset">重启</div>
 </div>
 
 <div id="myComputerWindow">
     <div class="win-titlebar" id="dragHandle">
-        <span>此电脑</span>
+        <span data-i18n="myPc">此电脑</span>
         <button class="win-close-btn" id="closeMyPc">×</button>
     </div>
     <div class="win-body">
         <div style="color:red;font-size:40px;">?</div>
-        <div style="font-size:16px;margin-top:8px">你点我干嘛？</div>
+        <div style="font-size:16px;margin-top:8px" data-i18n="clickWhy">你点我干嘛？</div>
     </div>
 </div>
 
@@ -284,6 +298,256 @@ body{
 </div>
 
 <script>
+const i18nDict = {
+    zh:{
+        gameTitle:"疯狂点门手速测试程序",
+        setting:"设置",
+        language:"语言：",
+        widthLabel:"宽度：",
+        heightLabel:"高度：",
+        zoomLabel:"广角缩放：",
+        zoomHint:"0.5=超大广角；1.0原始；1.8放大拉近；360≈手机宽度",
+        gameHeader:"🚪疯狂点门手速测试",
+        totalClick:"总点击：",
+        clickGap:"点击间隔(秒)：",
+        suspectRecord:"超速记录次数：",
+        resetBtn:"重新开始",
+        start:"开始",
+        menuSet:"设置",
+        menuReset:"重启",
+        myPc:"此电脑",
+        clickWhy:"你点我干嘛？",
+        thinking:"🤔正在分析数据...",
+        hackTip1:"👨‍💻一个人在玩电脑",
+        hackTip2:"敲什么敲啊？",
+        hackTip3:"😏你开连点器了吧！"
+    },
+    en:{
+        gameTitle:"Crazy Door Click Speed Tester",
+        setting:"Settings",
+        language:"Language:",
+        widthLabel:"Width:",
+        heightLabel:"Height:",
+        zoomLabel:"Zoom:",
+        zoomHint:"0.5=Wide;1.0=Normal;1.8=Zoom in;360≈Phone width",
+        gameHeader:"🚪Crazy Door Click Test",
+        totalClick:"Total clicks:",
+        clickGap:"Click interval(s):",
+        suspectRecord:"Overspeed count:",
+        resetBtn:"Restart",
+        start:"Start",
+        menuSet:"Settings",
+        menuReset:"Restart",
+        myPc:"This PC",
+        clickWhy:"Why click me?",
+        thinking:"🤔Analyzing data...",
+        hackTip1:"👨‍💻Someone is using auto clicker",
+        hackTip2:"Stop banging!",
+        hackTip3:"😏You are using auto clicker!"
+    },
+    ja:{
+        gameTitle:"狂ドアクリック速度テスター",
+        setting:"設定",
+        language:"言語：",
+        widthLabel:"幅：",
+        heightLabel:"高さ：",
+        zoomLabel:"ズーム：",
+        zoomHint:"0.5=広角；1.0標準；1.8拡大；360≈スマホ幅",
+        gameHeader:"🚪狂ドアクリックテスト",
+        totalClick:"合計クリック：",
+        clickGap:"クリック間隔(秒)：",
+        suspectRecord:"超速度回数：",
+        resetBtn:"リセット",
+        start:"スタート",
+        menuSet:"設定",
+        menuReset:"再起動",
+        myPc:"このPC",
+        clickWhy:"なぜクリックするの？",
+        thinking:"🤔データ分析中…",
+        hackTip1:"👨‍💻オートクリッカー使用中",
+        hackTip2:"叩くな！",
+        hackTip3:"😏オートクリッカー使ってるだろ！"
+    },
+    ko:{
+        gameTitle:"광클릭 도어 속도 테스터",
+        setting:"설정",
+        language:"언어：",
+        widthLabel:"너비：",
+        heightLabel:"높이：",
+        zoomLabel:"줌：",
+        zoomHint:"0.5=광각；1.0기본；1.8확대；360≈폰너비",
+        gameHeader:"🚪광클릭 도어 테스트",
+        totalClick:"총 클릭：",
+        clickGap:"클릭 간격(초)：",
+        suspectRecord:"과속 횟수：",
+        resetBtn:"재시작",
+        start:"시작",
+        menuSet:"설정",
+        menuReset:"재시작",
+        myPc:"이 PC",
+        clickWhy:"왜 클릭해?",
+        thinking:"🤔데이터 분석중…",
+        hackTip1:"👨‍💻오토클리커 사용중",
+        hackTip2:"그만 두드려!",
+        hackTip3:"😏오토클리커 쓰지!"
+    },
+    es:{
+        gameTitle:"Probador de velocidad de clic loco",
+        setting:"Ajustes",
+        language:"Idioma:",
+        widthLabel:"Ancho:",
+        heightLabel:"Alto:",
+        zoomLabel:"Zoom:",
+        zoomHint:"0.5=Gran angular;1.0=Normal;1.8=Acercar;360≈Ancho móvil",
+        gameHeader:"🚪Prueba de clic loco",
+        totalClick:"Clics totales:",
+        clickGap:"Intervalo(s):",
+        suspectRecord:"Contador sobrespeed:",
+        resetBtn:"Reiniciar",
+        start:"Inicio",
+        menuSet:"Ajustes",
+        menuReset:"Reiniciar",
+        myPc:"Este equipo",
+        clickWhy:"¿Por qué me pulsas?",
+        thinking:"🤔Analizando datos...",
+        hackTip1:"👨‍💻Usando auto‑clic",
+        hackTip2:"¡Deja de golpear!",
+        hackTip3:"😏¡Estás usando auto‑clic!"
+    },
+    fr:{
+        gameTitle:"Testeur de vitesse de clic fou",
+        setting:"Paramètres",
+        language:"Langue:",
+        widthLabel:"Largeur:",
+        heightLabel:"Hauteur:",
+        zoomLabel:"Zoom:",
+        zoomHint:"0.5=Grand angle;1.0=Normal;1.8=Zoom;360≈Largeur téléphone",
+        gameHeader:"🚪Test de clic fou",
+        totalClick:"Clics totaux:",
+        clickGap:"Intervalle(s):",
+        suspectRecord:"Compteur survitesse:",
+        resetBtn:"Redémarrer",
+        start:"Démarrer",
+        menuSet:"Paramètres",
+        menuReset:"Redémarrer",
+        myPc:"Ce PC",
+        clickWhy:"Pourquoi tu me cliques ?",
+        thinking:"🤔Analyse des données...",
+        hackTip1:"👨‍💻Utilisation auto‑clic",
+        hackTip2:"Arrête de taper !",
+        hackTip3:"😏Tu utilises un auto‑clic !"
+    },
+    de:{
+        gameTitle:"Verrückter Klick‑Geschwindigkeitstester",
+        setting:"Einstellungen",
+        language:"Sprache:",
+        widthLabel:"Breite:",
+        heightLabel:"Höhe:",
+        zoomLabel:"Zoom:",
+        zoomHint:"0.5=Weitwinkel;1.0=Normal;1.8=Vergrößern;360≈Handy‑Breite",
+        gameHeader:"🚪Verrückter Klick‑Test",
+        totalClick:"Gesamtklicks:",
+        clickGap:"Intervall(s):",
+        suspectRecord:"Übergeschwindigkeit‑Zähler:",
+        resetBtn:"Zurücksetzen",
+        start:"Start",
+        menuSet:"Einstellungen",
+        menuReset:"Neustart",
+        myPc:"Dieser PC",
+        clickWhy:"Warum klickst du mich?",
+        thinking:"🤔Daten werden analysiert...",
+        hackTip1:"👨‍💻Auto‑Klicker benutzt",
+        hackTip2:"Hör auf zu hämmern!",
+        hackTip3:"😏Du benutzt einen Auto‑Klicker!"
+    },
+    ru:{
+        gameTitle:"Тест скорости сумасшедших кликов",
+        setting:"Настройки",
+        language:"Язык:",
+        widthLabel:"Ширина:",
+        heightLabel:"Высота:",
+        zoomLabel:"Масштаб:",
+        zoomHint:"0.5=Широкий угол;1.0=Обычный;1.8=Увеличить;360≈Ширина телефона",
+        gameHeader:"🚪Тест сумасшедших кликов",
+        totalClick:"Всего кликов:",
+        clickGap:"Интервал(с):",
+        suspectRecord:"Счётчик превышений:",
+        resetBtn:"Сброс",
+        start:"Пуск",
+        menuSet:"Настройки",
+        menuReset:"Перезапуск",
+        myPc:"Этот компьютер",
+        clickWhy:"Зачем ты меня нажимаешь?",
+        thinking:"🤔Анализ данных...",
+        hackTip1:"👨‍💻Используется автокликер",
+        hackTip2:"Хватит стучать!",
+        hackTip3:"😏Ты используешь автокликер!"
+    },
+    pt:{
+        gameTitle:"Testador de velocidade de clique louco",
+        setting:"Configurações",
+        language:"Idioma:",
+        widthLabel:"Largura:",
+        heightLabel:"Altura:",
+        zoomLabel:"Zoom:",
+        zoomHint:"0.5=Grande angular;1.0=Normal;1.8=Aproximar;360≈Largura celular",
+        gameHeader:"🚪Teste de clique louco",
+        totalClick:"Cliques totais:",
+        clickGap:"Intervalo(s):",
+        suspectRecord:"Contador de excesso:",
+        resetBtn:"Reiniciar",
+        start:"Iniciar",
+        menuSet:"Configurações",
+        menuReset:"Reiniciar",
+        myPc:"Este PC",
+        clickWhy:"Por que clica em mim?",
+        thinking:"🤔Analisando dados...",
+        hackTip1:"👨‍💻Usando auto‑clique",
+        hackTip2:"Pare de bater!",
+        hackTip3:"😏Você está usando auto‑clique!"
+    },
+    ar:{
+        gameTitle:"اختبار سرعة النقر المجنون",
+        setting:"الإعدادات",
+        language:"اللغة：",
+        widthLabel:"العرض：",
+        heightLabel:"الارتفاع：",
+        zoomLabel:"التكبير：",
+        zoomHint:"0.5=زاوية واسعة؛1.0عادي؛1.8تكبير؛360≈عرض الهاتف",
+        gameHeader:"🚪اختبار النقر المجنون",
+        totalClick:"إجمالي النقرات：",
+        clickGap:"الفاصل(ثواني)：",
+        suspectRecord:"عدد التجاوزات：",
+        resetBtn:"إعادة تعيين",
+        start:"بدء",
+        menuSet:"الإعدادات",
+        menuReset:"إعادة تشغيل",
+        myPc:"هذا الكمبيوتر",
+        clickWhy:"لماذا تنقر علي؟",
+        thinking:"🤔جارٍ تحليل البيانات…",
+        hackTip1:"👨‍💻يستخدم نقر تلقائي",
+        hackTip2:"توقف عن الضرب!",
+        hackTip3:"😏أنت تستخدم نقر تلقائي!"
+    }
+};
+
+let currentLang = "zh";
+const langSelect = document.getElementById("langSelect");
+
+function applyLang(langCode){
+    currentLang = langCode;
+    const dict = i18nDict[langCode];
+    document.querySelectorAll("[data-i18n]").forEach(el=>{
+        const key = el.getAttribute("data-i18n");
+        if(dict[key]) el.innerText = dict[key];
+    });
+}
+
+langSelect.onchange = function(){
+    applyLang(this.value);
+};
+applyLang("zh");
+
 const door = document.getElementById("door");
 const totalEl = document.getElementById("total");
 const gapEl = document.getElementById("gap");
@@ -327,7 +591,6 @@ let doorIsOpen = false;
 const HUMAN_LIMIT = 0.07;
 const SUPER_SPEED = 0.025;
 
-//任务栏时间，自动读取本机系统时间，没有写死年份
 function updateTaskbarTime(){
     const now = new Date();
     const h = now.getHours().toString().padStart(2,'0');
@@ -340,7 +603,6 @@ function updateTaskbarTime(){
 setInterval(updateTaskbarTime,1000);
 updateTaskbarTime();
 
-//触屏检测：只有手机才显示虚拟鼠标
 const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
 if(isTouchDevice){
     virtualMouse.style.display = "block";
@@ -356,14 +618,12 @@ function openMyComputer(){
     myComputerWindow.style.top = (window.innerHeight/2 - h/2)+"px";
 }
 
-//虚拟鼠标跟随，按住拖动流畅
 document.addEventListener("pointermove",function(e){
     if(!isTouchDevice) return;
     virtualMouse.style.left = (e.clientX - 2) + "px";
     virtualMouse.style.top = (e.clientY - 2) + "px";
 },{passive:true});
 
-//窗口拖拽
 dragHandle.addEventListener("pointerdown",function(e){
     dragActive = true;
     dragPointerId = e.pointerId;
@@ -381,7 +641,6 @@ document.addEventListener("pointermove",function(e){
     myComputerWindow.style.top = ny + "px";
 },{passive:true});
 
-//松开强制释放捕获，防止锁死鼠标
 document.addEventListener("pointerup",function(e){
     if(dragActive && e.pointerId === dragPointerId){
         dragActive = false;
@@ -397,7 +656,6 @@ document.addEventListener("pointercancel",function(e){
     }
 });
 
-//关闭按钮
 closeMyPc.onclick = function(){
     myComputerWindow.style.display = "none";
 };
@@ -450,18 +708,18 @@ door.onclick = function(){
         if(diff < SUPER_SPEED){
             doorIsOpen = true;
             door.classList.add("door-open");
-            door.innerText = "👨‍💻一个人在玩电脑";
-            doorOpenTip.innerText = "敲什么敲啊？";
+            door.innerText = i18nDict[currentLang].hackTip1;
+            doorOpenTip.innerText = i18nDict[currentLang].hackTip2;
             return;
         }
         if(diff < HUMAN_LIMIT){
             suspectTotal +=1;
             suspectEl.innerText = suspectTotal;
             if(!thinkingTimer){
-                thinkBox.innerText = "🤔正在分析数据...";
+                thinkBox.innerText = i18nDict[currentLang].thinking;
                 thinkingTimer = setTimeout(()=>{
                     if(suspectTotal >= 10){
-                        alertBox.innerText = "😏你开连点器了吧！";
+                        alertBox.innerText = i18nDict[currentLang].hackTip3;
                     }
                     thinkBox.innerText = "";
                     thinkingTimer = null;
