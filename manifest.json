@@ -1,0 +1,12 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "手速测试小游戏",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "点门游戏",
+  "start_url": "/",
+  "theme_color": "#ffffff",
+  "id": "game.dianmen"
+}

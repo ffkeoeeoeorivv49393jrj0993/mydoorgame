@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>疯狂点门｜手速检测器</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;user-select:none;}
+body{
+    background:#222;
+    color:#fff;
+    text-align:center;
+    font-family:Arial;
+    padding-top:70px;
+    padding-bottom:48px;
+}
+/* 顶部信息栏：发明信息 */
+#infoHeader{
+    position:fixed;
+    top:0;
+    left:0;
+    right:0;
+    height:62px;
+    background:#2c3e50;
+    color:#ffffff;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+    border-bottom:2px solid #34495e;
+}
+#infoHeader .title{
+    font-size:18px;
+    font-weight:bold;
+}
+#infoHeader .meta{
+    font-size:13px;
+    color:#cccccc;
+    margin-top:4px;
+}
+
+#gameWrap{
+    margin: 0 auto;
+    width: 900px;
+    height:600px;
+    transition: width 0.25s,height 0.25s;
+    overflow:auto;
+}
+
+#door{
+    width:220px;height:340px;
+    background:#8b4513;
+    margin:20px auto;
+    border-radius:12px 12px 0 0;
+    border:4px solid #5a2d0c;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+    font-weight:bold;
+    color:#ffffff;
+}
+#door:active{background:#6b340e;}
+.door-open{
+    background:#274927 !important;
+    border-color:#183018 !important;
+}
+.info{font-size:18px;margin:8px 0;}
+.thinking{color:#ffdd00;font-size:26px;margin-top:12px;}
+.warn{color:#ff4444;font-size:24px;font-weight:bold;margin-top:15px;}
+
+/* 设置面板 */
+#settingBtn{
+    position:fixed;
+    top:75px;
+    right:12px;
+    padding:6px 12px;
+    cursor:pointer;
+    z-index:100;
+}
+#settingPanel{
+    position:fixed;
+    top:110px;
+    right:12px;
+    background:#333;
+    border:1px solid #777;
+    padding:16px;
+    display:none;
+    z-index:200;
+    min-width:280px;
+}
+.slide-row{
+    margin:12px 0;
+}
+#settingPanel input[type="range"]{
+    width:180px;
+    touch-action:manipulation;
+}
+
+/* 底部任务栏 模仿Windows */
+#taskbar{
+    position:fixed;
+    bottom:0;
+    left:0;
+    right:0;
+    height:48px;
+    background:#111;
+    display:flex;
+    align-items:center;
+    z-index:300;
+    padding:0 8px;
+}
+#startBtn{
+    height:36px;
+    padding:0 14px;
+    font-size:16px;
+    cursor:pointer;
+    background:#0078d4;
+    border:none;
+    color:white;
+    border-radius:4px;
+}
+#taskbarTime{
+    margin-left:auto;
+    color:white;
+    font-size:12px;
+    line-height:14px;
+    text-align:right;
+    padding-right:12px;
+    white-space:pre;
+}
+#startMenu{
+    position:fixed;
+    bottom:48px;
+    left:0;
+    width:260px;
+    background:#202020;
+    display:none;
+    z-index:350;
+    padding:10px 0;
+}
+.start-item{
+    padding:12px 20px;
+    cursor:pointer;
+    text-align:left;
+}
+.start-item:hover{
+    background:#3a3a3a;
+}
+
+/* 此电脑窗口 */
+#myComputerWindow{
+    position:fixed;
+    width:320px;
+    height:220px;
+    background:#2b2b2b;
+    border:1px solid #888;
+    z-index:400;
+    display:none;
+    left:50%;
+    top:50%;
+}
+.win-titlebar{
+    height:32px;
+    background:#444;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:0 10px;
+    cursor:grab;
+}
+.win-titlebar:active{
+    cursor:grabbing;
+}
+/* 关闭按钮提高层级，不受拖拽干扰 */
+.win-close-btn{
+    width:26px;
+    height:26px;
+    background:#4488dd;
+    color:white;
+    border:none;
+    font-size:18px;
+    cursor:pointer;
+    z-index:999;
+    position:relative;
+}
+.win-close-btn:hover{
+    background:#dd4444;
+}
+.win-body{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    height:calc(100% - 32px);
+    font-size:24px;
+}
+
+/* 虚拟鼠标，仅触屏设备显示 */
+#virtualMouse{
+    position:fixed;
+    width:24px;
+    height:24px;
+    pointer-events:none;
+    z-index:9999;
+    display:none;
+}
+#virtualMouse svg{
+    width:24px;
+    height:24px;
+}
+</style>
+</head>
+<body>
+<!-- 最上方发明信息栏，名字改为Timmy -->
+<div id="infoHeader">
+    <div class="title">疯狂点门手速测试程序</div>
+    <div class="meta">创作者：Timmy & 豆包｜发明日期：2026‑08‑12</div>
+</div>
+
+<button id="settingBtn">⚙设置</button>
+<div id="settingPanel">
+    <div class="slide-row">
+        <label>宽度：<span id="wText">900</span>px</label>
+        <br>
+        <input id="widthSlider" type="range" min="320" max="1600" value="900">
+    </div>
+    <div class="slide-row">
+        <label>高度：<span id="hText">600</span>px</label>
+        <br>
+        <input id="heightSlider" type="range" min="400" max="1200" value="600">
+    </div>
+    <div class="slide-row">
+        <label>广角缩放：<span id="zoomText">1.00</span></label>
+        <br>
+        <input id="zoomSlider" type="range" min="0.5" max="1.8" step="0.05" value="1.0">
+    </div>
+    <p style="font-size:13px;margin-top:6px;">0.5=超大广角；1.0原始；1.8放大拉近；360≈手机宽度</p>
+</div>
+
+<div id="gameWrap">
+<div id="innerView">
+<h2>🚪疯狂点门手速测试</h2>
+<div class="info">总点击：<span id="total">0</span></div>
+<div class="info">点击间隔(秒)：<span id="gap">‑</span></div>
+<div class="info">超速记录次数：<span id="suspectCount">0</span> /10</div>
+
+<div id="door"></div>
+
+<div id="doorOpenTip" class="warn"></div>
+<div id="thinkBox" class="thinking"></div>
+<div id="alertBox" class="warn"></div>
+<button onclick="resetGame()">重新开始</button>
+</div>
+</div>
+
+<div id="taskbar">
+    <button id="startBtn">开始</button>
+    <div id="taskbarTime"></div>
+</div>
+
+<div id="startMenu">
+    <div class="start-item" id="menuSettings">设置</div>
+    <div class="start-item" id="menuRestart">重启</div>
+</div>
+
+<div id="myComputerWindow">
+    <div class="win-titlebar" id="dragHandle">
+        <span>此电脑</span>
+        <button class="win-close-btn" id="closeMyPc">×</button>
+    </div>
+    <div class="win-body">
+        <div style="color:red;font-size:40px;">?</div>
+        <div style="font-size:16px;margin-top:8px">你点我干嘛？</div>
+    </div>
+</div>
+
+<div id="virtualMouse">
+    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+        <path d="M5 2l14 9-6 2-3 6z"/>
+    </svg>
+</div>
+
+<script>
+const door = document.getElementById("door");
+const totalEl = document.getElementById("total");
+const gapEl = document.getElementById("gap");
+const suspectEl = document.getElementById("suspectCount");
+const thinkBox = document.getElementById("thinkBox");
+const alertBox = document.getElementById("alertBox");
+const doorOpenTip = document.getElementById("doorOpenTip");
+const gameWrap = document.getElementById("gameWrap");
+const innerView = document.getElementById("innerView");
+const settingBtn = document.getElementById("settingBtn");
+const settingPanel = document.getElementById("settingPanel");
+
+const widthSlider = document.getElementById("widthSlider");
+const heightSlider = document.getElementById("heightSlider");
+const zoomSlider = document.getElementById("zoomSlider");
+const wText = document.getElementById("wText");
+const hText = document.getElementById("hText");
+const zoomText = document.getElementById("zoomText");
+
+const startBtn = document.getElementById("startBtn");
+const startMenu = document.getElementById("startMenu");
+const menuSettings = document.getElementById("menuSettings");
+const menuRestart = document.getElementById("menuRestart");
+const myComputerWindow = document.getElementById("myComputerWindow");
+const closeMyPc = document.getElementById("closeMyPc");
+const dragHandle = document.getElementById("dragHandle");
+const virtualMouse = document.getElementById("virtualMouse");
+const taskbarTime = document.getElementById("taskbarTime");
+
+let dragActive = false;
+let dragOffsetX = 0;
+let dragOffsetY = 0;
+let dragPointerId = null;
+
+let total = 0;
+let lastTime = null;
+let suspectTotal = 0;
+let thinkingTimer = null;
+let doorIsOpen = false;
+
+const HUMAN_LIMIT = 0.07;
+const SUPER_SPEED = 0.025;
+
+//任务栏时间，自动读取本机系统时间，没有写死年份
+function updateTaskbarTime(){
+    const now = new Date();
+    const h = now.getHours().toString().padStart(2,'0');
+    const m = now.getMinutes().toString().padStart(2,'0');
+    const y = now.getFullYear();
+    const mo = (now.getMonth()+1).toString().padStart(2,'0');
+    const d = now.getDate().toString().padStart(2,'0');
+    taskbarTime.innerText = `${h}:${m}\n${y}/${mo}/${d}`;
+}
+setInterval(updateTaskbarTime,1000);
+updateTaskbarTime();
+
+//触屏检测：只有手机才显示虚拟鼠标
+const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+if(isTouchDevice){
+    virtualMouse.style.display = "block";
+    virtualMouse.style.left = (window.innerWidth/2)+"px";
+    virtualMouse.style.top = (window.innerHeight/2)+"px";
+}
+
+function openMyComputer(){
+    myComputerWindow.style.display = "block";
+    const w = myComputerWindow.offsetWidth;
+    const h = myComputerWindow.offsetHeight;
+    myComputerWindow.style.left = (window.innerWidth/2 - w/2)+"px";
+    myComputerWindow.style.top = (window.innerHeight/2 - h/2)+"px";
+}
+
+//虚拟鼠标跟随，按住拖动流畅
+document.addEventListener("pointermove",function(e){
+    if(!isTouchDevice) return;
+    virtualMouse.style.left = (e.clientX - 2) + "px";
+    virtualMouse.style.top = (e.clientY - 2) + "px";
+},{passive:true});
+
+//窗口拖拽
+dragHandle.addEventListener("pointerdown",function(e){
+    dragActive = true;
+    dragPointerId = e.pointerId;
+    const rect = myComputerWindow.getBoundingClientRect();
+    dragOffsetX = e.clientX - rect.left;
+    dragOffsetY = e.clientY - rect.top;
+    try{ dragHandle.setPointerCapture(e.pointerId); }catch(err){}
+});
+
+document.addEventListener("pointermove",function(e){
+    if(!dragActive || e.pointerId !== dragPointerId) return;
+    let nx = e.clientX - dragOffsetX;
+    let ny = e.clientY - dragOffsetY;
+    myComputerWindow.style.left = nx + "px";
+    myComputerWindow.style.top = ny + "px";
+},{passive:true});
+
+//松开强制释放捕获，防止锁死鼠标
+document.addEventListener("pointerup",function(e){
+    if(dragActive && e.pointerId === dragPointerId){
+        dragActive = false;
+        try{ dragHandle.releasePointerCapture(e.pointerId); }catch(err){}
+        dragPointerId = null;
+    }
+});
+document.addEventListener("pointercancel",function(e){
+    if(dragActive && e.pointerId === dragPointerId){
+        dragActive = false;
+        try{ dragHandle.releasePointerCapture(e.pointerId); }catch(err){}
+        dragPointerId = null;
+    }
+});
+
+//关闭按钮
+closeMyPc.onclick = function(){
+    myComputerWindow.style.display = "none";
+};
+closeMyPc.addEventListener("pointerdown",e=>e.stopPropagation());
+
+settingBtn.onclick = function(){
+    settingPanel.style.display = settingPanel.style.display === "block" ? "none" : "block";
+};
+
+widthSlider.oninput = function(){
+    let val = Number(this.value);
+    gameWrap.style.width = val + "px";
+    wText.innerText = val;
+};
+heightSlider.oninput = function(){
+    let val = Number(this.value);
+    gameWrap.style.height = val + "px";
+    hText.innerText = val;
+};
+zoomSlider.oninput = function(){
+    let val = Number(this.value);
+    zoomText.innerText = val.toFixed(2);
+    innerView.style.fontSize = (16 * val) + "px";
+    door.style.width = (220 * val) + "px";
+    door.style.height = (340 * val) + "px";
+};
+
+startBtn.onclick = function(){
+    startMenu.style.display = startMenu.style.display === "block" ? "none" : "block";
+};
+menuSettings.onclick = function(){
+    startMenu.style.display = "none";
+    openMyComputer();
+};
+menuRestart.onclick = function(){
+    startMenu.style.display = "none";
+    resetGame();
+};
+
+door.onclick = function(){
+    if(doorIsOpen) return;
+    const now = performance.now() /1000;
+    total++;
+    totalEl.innerText = total;
+
+    if(lastTime !== null){
+        const diff = now - lastTime;
+        gapEl.innerText = diff.toFixed(4);
+
+        if(diff < SUPER_SPEED){
+            doorIsOpen = true;
+            door.classList.add("door-open");
+            door.innerText = "👨‍💻一个人在玩电脑";
+            doorOpenTip.innerText = "敲什么敲啊？";
+            return;
+        }
+        if(diff < HUMAN_LIMIT){
+            suspectTotal +=1;
+            suspectEl.innerText = suspectTotal;
+            if(!thinkingTimer){
+                thinkBox.innerText = "🤔正在分析数据...";
+                thinkingTimer = setTimeout(()=>{
+                    if(suspectTotal >= 10){
+                        alertBox.innerText = "😏你开连点器了吧！";
+                    }
+                    thinkBox.innerText = "";
+                    thinkingTimer = null;
+                },700);
+            }
+        }
+    }
+    lastTime = now;
+};
+
+function resetGame(){
+    total = 0;
+    lastTime = null;
+    suspectTotal = 0;
+    doorIsOpen = false;
+    door.classList.remove("door-open");
+    door.innerText = "";
+    doorOpenTip.innerText = "";
+    if(thinkingTimer) clearTimeout(thinkingTimer);
+    thinkingTimer = null;
+    totalEl.innerText = 0;
+    gapEl.innerText = "‑";
+    suspectEl.innerText = 0;
+    thinkBox.innerText = "";
+    alertBox.innerText = "";
+}
+</script>
+</body>
+</html>
